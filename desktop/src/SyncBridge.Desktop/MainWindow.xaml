@@ -1,0 +1,416 @@
+﻿<Window x:Class="SyncBridge.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:SyncBridge.Desktop.Views"
+        xmlns:vm="clr-namespace:SyncBridge.Desktop.ViewModels"
+        Title="SyncBridge"
+        Width="1120" Height="740"
+        MinWidth="860" MinHeight="580"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="0,0,1,0">
+            <Grid Margin="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="SyncBridge" FontSize="22" FontWeight="Bold" Margin="2,4,0,12" />
+
+                <Button Grid.Row="1" Content="+ Yeni cihaz ekle"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding OpenAddDeviceCommand}"
+                        Margin="0,0,0,12" />
+
+                <ListBox Grid.Row="2"
+                         ItemsSource="{Binding Devices}"
+                         SelectedItem="{Binding SelectedDevice}"
+                         Background="Transparent" BorderThickness="0"
+                         HorizontalContentAlignment="Stretch">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,0,0,6" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="{StaticResource BgCardBrush}"
+                                                BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                                CornerRadius="8" Padding="10">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                <Setter TargetName="Bd" Property="Background" Value="#1E3A5F" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:DeviceViewModel}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="10" Height="10" VerticalAlignment="Top" Margin="0,5,10,0">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{StaticResource TextMutedBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsOnline}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Model}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding BatteryText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,0,10,0" />
+                                        <TextBlock Text="{Binding NetworkText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                    <CheckBox Content="Kapatınca sistem tepsisine küçült"
+                              IsChecked="{Binding MinimizeToTray}"
+                              Foreground="{StaticResource TextMutedBrush}"
+                              Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Content="Güvenlik duvarı kuralı"
+                                Command="{Binding AddFirewallRuleCommand}"
+                                FontSize="12" Margin="0,0,6,0" />
+                        <Button Grid.Column="1" Content="Ayarlar"
+                                Command="{Binding OpenSettingsCommand}"
+                                FontSize="12" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Right Pane -->
+        <Grid Grid.Column="1" Margin="18">
+            <!-- Empty state -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedDevice}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Cihaz seçilmedi" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                <TextBlock Text="Soldan bir cihaz seçin veya 'Yeni cihaz ekle' ile telefonunuzu eşleştirin."
+                           Foreground="{StaticResource TextMutedBrush}" FontSize="14" />
+            </StackPanel>
+
+            <!-- Device Details -->
+            <Grid DataContext="{Binding SelectedDevice}">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Device Header -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="Bold" Margin="0,0,10,0" />
+                            <Border CornerRadius="10" Padding="8,2" VerticalAlignment="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#334155" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOnline}" Value="True">
+                                                <Setter Property="Background" Value="#065F46" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock FontSize="11" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Çevrimdışı" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsOnline}" Value="True">
+                                                    <Setter Property="Text" Value="Çevrimiçi" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Foreground="{StaticResource TextMutedBrush}" FontSize="13">
+                            <Run Text="{Binding Model, Mode=OneWay}" /> • <Run Text="{Binding AndroidInfo, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <Button Grid.Column="1" Content="Telefonu Çaldır" Command="{Binding RingCommand}" VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Tabs -->
+                <TabControl Grid.Row="1">
+                    <!-- 1. Ekran -->
+                    <TabItem Header="Ekran">
+                        <Grid Margin="0,10,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <WrapPanel Margin="0,0,0,8">
+                                <Button Content="Başlat" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding StartScreenCommand}" Margin="0,0,8,4" />
+                                <Button Content="Durdur" Command="{Binding StopScreenCommand}" Margin="0,0,8,4" />
+                                <Button Content="scrcpy ile Aç (Onaysız)" Command="{Binding LaunchScrcpyFastCommand}"
+                                        Visibility="{Binding IsAdbReady, Converter={StaticResource BoolToVis}}"
+                                        Margin="0,0,12,4" />
+                                <ComboBox ItemsSource="{x:Static vm:DeviceViewModel.QualityPresets}"
+                                          SelectedItem="{Binding SelectedQuality}"
+                                          DisplayMemberPath="Label"
+                                          Width="185" Margin="0,0,16,4" />
+                                <Button Content="Geri" Command="{Binding SendKeyCommand}" CommandParameter="back" Margin="0,0,6,4" />
+                                <Button Content="Ana Ekran" Command="{Binding SendKeyCommand}" CommandParameter="home" Margin="0,0,6,4" />
+                                <Button Content="Son Uygulamalar" Command="{Binding SendKeyCommand}" CommandParameter="recents" Margin="0,0,6,4" />
+                                <Button Content="Bildirimler" Command="{Binding SendKeyCommand}" CommandParameter="notifications" Margin="0,0,6,4" />
+                            </WrapPanel>
+
+                            <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+                                <Button Content="Ses -" Command="{Binding MediaKeyCommand}" CommandParameter="vol_down" Padding="8,4" Margin="0,0,4,4" />
+                                <Button Content="Ses +" Command="{Binding MediaKeyCommand}" CommandParameter="vol_up" Padding="8,4" Margin="0,0,4,4" />
+                                <Button Content="Sessiz" Command="{Binding MediaKeyCommand}" CommandParameter="mute" Padding="8,4" Margin="0,0,10,4" />
+                                <Button Content="⏮" Command="{Binding MediaKeyCommand}" CommandParameter="prev" Padding="8,4" Margin="0,0,4,4" />
+                                <Button Content="⏯" Command="{Binding MediaKeyCommand}" CommandParameter="play_pause" Padding="8,4" Margin="0,0,4,4" />
+                                <Button Content="⏭" Command="{Binding MediaKeyCommand}" CommandParameter="next" Padding="8,4" Margin="0,0,12,4" />
+                                <TextBox Text="{Binding UrlToOpen, UpdateSourceTrigger=PropertyChanged}" Width="210" Margin="0,0,6,4"
+                                         ToolTip="Telefonda açılacak web linki (ör. instagram.com)" />
+                                <Button Content="Telefonda Aç" Command="{Binding OpenUrlCommand}" Padding="10,4" Margin="0,0,0,4" />
+                            </WrapPanel>
+
+                            <StackPanel Grid.Row="1" Margin="0,34,0,0">
+                                <Border Background="#451A03" BorderBrush="#D97706" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,8"
+                                        Visibility="{Binding IsAwaitingConsent, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Telefonda 'Başlat'a dokunun" Foreground="#FDE68A" FontWeight="SemiBold" />
+                                </Border>
+                                <Border Background="#451A03" BorderBrush="#D97706" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,8"
+                                        Visibility="{Binding IsInputUnavailable, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Telefonda Erişilebilirlik iznini açın" Foreground="#FDE68A" FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+
+                            <Border x:Name="ScreenHostBorder" Grid.Row="2"
+                                    Background="#050811" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="8"
+                                    Focusable="True"
+                                    TextInput="ScreenHost_TextInput"
+                                    PreviewKeyDown="ScreenHost_PreviewKeyDown">
+                                <Image x:Name="ScreenImage"
+                                       Source="{Binding ScreenBitmap}"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       MouseLeftButtonDown="ScreenImage_MouseLeftButtonDown"
+                                       MouseLeftButtonUp="ScreenImage_MouseLeftButtonUp"
+                                       MouseMove="ScreenImage_MouseMove"
+                                       MouseRightButtonUp="ScreenImage_MouseRightButtonUp"
+                                       MouseWheel="ScreenImage_MouseWheel" />
+                            </Border>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 2. Bildirimler -->
+                    <TabItem Header="Bildirimler">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                            <ItemsControl ItemsSource="{Binding Notifications}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:NotificationItemViewModel}">
+                                        <Border Background="{StaticResource BgSurfaceBrush}"
+                                                BorderBrush="{StaticResource BorderBrushDark}"
+                                                BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Image Source="{Binding IconImage}" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Top" />
+                                                <StackPanel Grid.Column="1">
+                                                    <Grid>
+                                                        <TextBlock FontSize="12" Foreground="{StaticResource TextMutedBrush}">
+                                                            <Run Text="{Binding App, Mode=OneWay}" /> • <Run Text="{Binding TimeText, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                        <Button Content="Kapat" HorizontalAlignment="Right" Padding="8,3" FontSize="11"
+                                                                Command="{Binding DismissCommand}" />
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" Margin="0,2,0,2" />
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="#CBD5E1" Margin="0,0,0,8" />
+
+                                                    <!-- Quick reply -->
+                                                    <Grid Visibility="{Binding HasReply, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBox Text="{Binding ReplyText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
+                                                        <Button Grid.Column="1" Content="{Binding ReplyAction.Title}" Style="{StaticResource PrimaryButtonStyle}"
+                                                                Command="{Binding SendReplyCommand}" />
+                                                    </Grid>
+
+                                                    <!-- Other actions -->
+                                                    <ItemsControl ItemsSource="{Binding OtherActions}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Button Content="{Binding Title}" Margin="0,0,6,0" Padding="8,4" FontSize="12"
+                                                                        Command="{Binding DataContext.TriggerActionCommand, RelativeSource={RelativeSource AncestorType=Border}}"
+                                                                        CommandParameter="{Binding I}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- 3. Dosyalar -->
+                    <TabItem Header="Dosyalar">
+                        <Grid Margin="0,10,0,0" AllowDrop="True" Drop="FilesTab_Drop" DragOver="FilesTab_DragOver">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <WrapPanel Margin="0,0,0,10">
+                                <ComboBox ItemsSource="{x:Static vm:DeviceViewModel.FileRoots}"
+                                          SelectedItem="{Binding SelectedFileRoot}"
+                                          DisplayMemberPath="Label"
+                                          Width="140" Margin="0,0,8,4" />
+                                <Button Content="Yenile" Command="{Binding LoadFilesCommand}" Margin="0,0,8,4" />
+                                <Button Content="Önceki" Command="{Binding PrevPageCommand}" Margin="0,0,4,4" />
+                                <Button Content="Sonraki" Command="{Binding NextPageCommand}" Margin="0,0,12,4" />
+                                <Button Content="İndir" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding DownloadSelectedCommand}" Margin="0,0,8,4" />
+                                <Button Content="Yükle (veya sürükle-bırak)" Command="{Binding UploadViaDialogCommand}" Margin="0,0,12,4" />
+                                <TextBlock Text="{Binding FileStatusText}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                            </WrapPanel>
+
+                            <ProgressBar Grid.Row="1" Value="{Binding TransferProgress}" Maximum="100" Height="6" Margin="0,0,0,8"
+                                         Visibility="{Binding IsTransferring, Converter={StaticResource BoolToVis}}" />
+
+                            <ListBox Grid.Row="2"
+                                     ItemsSource="{Binding Files}"
+                                     SelectedItem="{Binding SelectedFile}"
+                                     Background="{StaticResource BgSurfaceBrush}"
+                                     BorderBrush="{StaticResource BorderBrushDark}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:FileItemViewModel}">
+                                        <Grid Margin="4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="48" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="130" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="40" Height="40" Background="{StaticResource BgCardBrush}" CornerRadius="6" ClipToBounds="True">
+                                                <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding ModifiedText}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 4. Durum / İzinler -->
+                    <TabItem Header="Durum / İzinler">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                            <StackPanel>
+                                <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Cihaz Durumu" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                        <TextBlock Margin="0,0,0,4"><Run Text="Pil: " Foreground="{StaticResource TextMutedBrush}" /><Run Text="{Binding BatteryText, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Margin="0,0,0,4"><Run Text="Ağ: " Foreground="{StaticResource TextMutedBrush}" /><Run Text="{Binding NetworkText, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Margin="0,0,0,4"><Run Text="Ekran durumu: " Foreground="{StaticResource TextMutedBrush}" /><Run Text="{Binding ScreenState, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock><Run Text="Son görülme: " Foreground="{StaticResource TextMutedBrush}" /><Run Text="{Binding LastSeenText, Mode=OneWay}" /></TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="İzinler" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                        <CheckBox Content="Bildirim Erişimi" IsChecked="{Binding PermNotifications, Mode=OneWay}" IsHitTestVisible="False" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <CheckBox Content="Erişilebilirlik (Uzaktan dokunma/yazma)" IsChecked="{Binding PermAccessibility, Mode=OneWay}" IsHitTestVisible="False" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <CheckBox Content="Pil Optimizasyonu Devre Dışı" IsChecked="{Binding PermBatteryUnrestricted, Mode=OneWay}" IsHitTestVisible="False" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <CheckBox Content="Medya / Dosya Erişimi" IsChecked="{Binding PermMedia, Mode=OneWay}" IsHitTestVisible="False" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <CheckBox Content="Bildirim Gönderme" IsChecked="{Binding PermPostNotifications, Mode=OneWay}" IsHitTestVisible="False" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <CheckBox Content="Diğer Uygulamaların Üstünde Gösterme" IsChecked="{Binding PermOverlay, Mode=OneWay}" IsHitTestVisible="False" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <CheckBox Content="WRITE_SECURE_SETTINGS (Kablosuz ADB)" IsChecked="{Binding PermWriteSecureSettings, Mode=OneWay}" IsHitTestVisible="False" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Button Content="Cihazı Kaldır" Style="{StaticResource DangerButtonStyle}"
+                                        Command="{Binding RemoveDeviceCommand}" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- 5. Gelişmiş (ADB) -->
+                    <TabItem Header="Gelişmiş (ADB)">
+                        <views:AdvancedAdbView />
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

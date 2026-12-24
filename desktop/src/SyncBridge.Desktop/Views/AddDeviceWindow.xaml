@@ -1,0 +1,50 @@
+<Window x:Class="SyncBridge.Desktop.Views.AddDeviceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Yeni cihaz ekle — SyncBridge"
+        Width="440" Height="580"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Yeni cihaz ekle" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBlock Grid.Row="1" Text="Telefondan QR kodu okutun veya bağlantıyı açın."
+                   Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,0,0,14" />
+
+        <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="14"
+                HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4">
+            <Image x:Name="QrImage" Width="250" Height="250" Stretch="Uniform" />
+        </Border>
+
+        <StackPanel Grid.Row="3" Margin="0,12,0,8">
+            <TextBlock Text="Aday adres" Foreground="{StaticResource TextMutedBrush}" FontSize="12" Margin="0,0,0,4" />
+            <ComboBox x:Name="AddressCombo" SelectionChanged="AddressCombo_SelectionChanged" Padding="8,6" />
+        </StackPanel>
+
+        <Grid Grid.Row="4" Margin="0,4,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="LinkBox" IsReadOnly="True" VerticalContentAlignment="Center" Margin="0,0,8,0" />
+            <Button Grid.Column="1" Content="Kopyala" Style="{StaticResource PrimaryButtonStyle}" Click="CopyLink_Click" />
+        </Grid>
+
+        <Grid Grid.Row="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="CountdownText" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" FontSize="13" />
+            <Button Grid.Column="1" Content="Kapat" Click="Close_Click" />
+        </Grid>
+    </Grid>
+</Window>

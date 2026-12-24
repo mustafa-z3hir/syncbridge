@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SyncBridge</string>
+    <string name="accessibility_service_label">SyncBridge Remote Control</string>
+    <string name="accessibility_service_description">SyncBridge uses the Accessibility service solely to perform tap, swipe, navigation key, and text input commands sent from your paired Windows PC. It does not send screen content elsewhere.</string>
+
+    <string name="notif_channel_service_name">SyncBridge Connection</string>
+    <string name="notif_channel_service_desc">Persistent connection status with paired PC</string>
+    <string name="notif_channel_screen_name">Screen Share Consent</string>
+    <string name="notif_channel_screen_desc">Notification shown when PC requests screen sharing</string>
+
+    <string name="notif_connected">SyncBridge: %1$s connected</string>
+    <string name="notif_connecting">SyncBridge: %1$s connecting…</string>
+    <string name="notif_idle">SyncBridge: No paired PC</string>
+    <string name="notif_screen_consent">PC wants to view screen – tap</string>
+
+    <string name="pair_dialog_title">Pair with %1$s?</string>
+    <string name="pair_dialog_hosts">Hosts: %1$s</string>
+    <string name="pair_dialog_fp">Certificate fingerprint: %1$s…</string>
+    <string name="pair_confirm_btn">Pair</string>
+    <string name="pair_cancel_btn">Cancel</string>
+    <string name="pair_in_progress">Pairing…</string>
+    <string name="pair_success">Paired with %1$s</string>
+    <string name="pair_error_unreachable">Could not connect to PC</string>
+
+    <string name="section_paired_pcs">Paired PCs</string>
+    <string name="no_paired_pcs">No paired PCs yet. Scan the QR code or open the pairing link from SyncBridge on Windows.</string>
+    <string name="state_connected">Connected</string>
+    <string name="state_connecting">Connecting…</string>
+    <string name="state_disconnected">Disconnected</string>
+    <string name="btn_forget">Forget</string>
+
+    <string name="section_adb">Wireless Debugging</string>
+    <string name="adb_auto_toggle">Auto-enable wireless debugging</string>
+    <string name="adb_auto_desc">Enables wireless ADB on boot and Wi-Fi connect when WRITE_SECURE_SETTINGS is granted.</string>
+    <string name="adb_perm_granted">WRITE_SECURE_SETTINGS granted</string>
+    <string name="adb_perm_missing">WRITE_SECURE_SETTINGS missing (grant via adb pm grant from PC)</string>
+
+    <string name="section_permissions">Permission Wizard</string>
+    <string name="status_granted">Enabled</string>
+    <string name="status_partial">Partial</string>
+    <string name="status_missing">Disabled</string>
+    <string name="btn_open_settings">Configure</string>
+    <string name="btn_grant">Grant</string>
+
+    <string name="perm_notif_listener_title">Notification Access</string>
+    <string name="perm_notif_listener_desc">Required to forward notifications to your PC and reply from PC.</string>
+
+    <string name="perm_post_notif_title">Post Notifications</string>
+    <string name="perm_post_notif_desc">Required for the persistent connection notification and screen-share prompt.</string>
+
+    <string name="perm_battery_title">Battery Optimization Exemption</string>
+    <string name="perm_battery_desc">Set to "Unrestricted" so the connection stays alive in the background.</string>
+
+    <string name="perm_accessibility_title">Accessibility Service</string>
+    <string name="perm_accessibility_desc">Required for remote touch, swipe, and text input from PC.</string>
+
+    <string name="perm_media_title">Media &amp; Files Access</string>
+    <string name="perm_media_desc">Required to browse photos, videos, audio, and downloads from PC.</string>
+
+    <string name="perm_overlay_title">Display Over Other Apps (Optional)</string>
+    <string name="perm_overlay_desc">Allows opening the screen-share consent prompt directly when requested.</string>
+
+    <string name="restricted_title">Android 13+ Restricted Settings</string>
+    <string name="restricted_desc">If Accessibility or Notification Access is greyed out for sideloaded APKs: App Info → top-right ⋮ → "Allow restricted settings".</string>
+    <string name="btn_app_info">App Info</string>
+
+    <string name="oem_title">Device Hints (Samsung / Xiaomi)</string>
+    <string name="oem_desc">• Samsung: Set Battery to Unrestricted and add SyncBridge to "Never sleeping apps".\n• Xiaomi / MIUI / HyperOS: Enable "Autostart" in App Info and set Battery saver to "No restrictions".</string>
+</resources>

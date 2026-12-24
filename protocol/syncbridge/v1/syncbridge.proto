@@ -1,0 +1,223 @@
+syntax = "proto3";
+
+package syncbridge.v1;
+
+option csharp_namespace = "SyncBridge.Protocol.V1";
+option java_package = "dev.syncbridge.protocol.v1";
+option java_multiple_files = true;
+
+// =============================================================================
+// SyncBridge control & data plane protocol (v1, DRAFT).
+// Transport: gRPC over HTTP/2, mutually authenticated TLS 1.3 (pinned certs).
+// The Android agent is the gRPC SERVER (it is reachable through LAN/Tailscale);
+// the Windows host is the CLIENT. Media (screen) does NOT travel over this
+// protocol: it uses scrcpy over adb, or the WebRTC fallback.
+// =============================================================================
+
+message Empty {}
+
+message Ack {
+  bool ok = 1;
+  string error = 2;
+}
+
+// ----------------------------------------------------------------- pairing --
+
+service PairingService {
+  // Unauthenticated (server-cert pinned via QR/link fingerprint) — only call allowed before pairing.
+  rpc CompletePairing(PairingRequest) returns (PairingResponse);
+}
+
+message PairingRequest {
+  bytes pairing_token = 1;          // 32 random bytes, single use, 10 min TTL
+  bytes host_certificate_der = 2;   // Windows host X.509 (ECDSA P-256)
+  string host_name = 3;
+}
+
+message PairingResponse {
+  bytes device_certificate_der = 1; // Android Keystore-backed X.509
+  DeviceCapabilities capabilities = 2;
+}
+
+// ----------------------------------------------------------------- control --
+
+service ControlService {
+  rpc GetCapabilities(Empty) returns (DeviceCapabilities);
+  // Long-lived bidirectional stream. Either side may close it; host reconnects with backoff.
+  rpc Session(stream HostMessage) returns (stream DeviceMessage);
+  rpc Revoke(Empty) returns (Ack);
+}
+
+enum OemUi {
+  OEM_UI_UNSPECIFIED = 0;
+  OEM_UI_AOSP = 1;
+  OEM_UI_ONE_UI = 2;
+  OEM_UI_HYPER_OS = 3;
+  OEM_UI_COLOR_OS = 4;
+  OEM_UI_FUNTOUCH_OS = 5;
+  OEM_UI_MAGIC_OS = 6;
+  OEM_UI_EMUI = 7;
+}
+
+message DeviceCapabilities {
+  string manufacturer = 1;
+  string model = 2;
+  string android_release = 3;
+  int32 sdk_level = 4;
+  OemUi oem_ui = 5;
+  string oem_ui_version = 6;
+  int32 ram_mb = 7;
+  repeated string hw_video_encoders = 8;
+  bool supports_virtual_display = 9;
+  PermissionState permissions = 10;
+  AdbState adb = 11;
+}
+
+message PermissionState {
+  bool notification_listener = 1;
+  bool post_notifications = 2;
+  bool sms = 3;
+  bool media_images = 4;
+  bool media_video = 5;
+  repeated string saf_tree_uris = 6;
+  bool battery_unrestricted = 7;
+  bool write_secure_settings = 8;    // granted once via `adb shell pm grant`
+  bool accessibility_fallback = 9;
+}
+
+enum AdbAvailability {
+  ADB_AVAILABILITY_UNSPECIFIED = 0;
+  ADB_READY = 1;                       // wireless debugging on, port known
+  ADB_DISABLED = 2;                    // user turned it off / not granted
+  ADB_WAITING_FOR_WIFI = 3;            // Android only runs wireless debugging on Wi-Fi
+  ADB_UNAVAILABLE_AFTER_REBOOT = 4;    // rebooted on cellular, no WRITE_SECURE_SETTINGS
+}
+
+message AdbState {
+  AdbAvailability availability = 1;
+  int32 tls_connect_port = 2;          // dynamic wireless debugging port
+  string reachable_address = 3;        // LAN or Tailscale (100.x) address
+}
+
+message HostMessage {
+  oneof payload {
+    Heartbeat heartbeat = 1;
+    LaunchAppRequest launch_app = 2;
+    RequestAdbEnable request_adb = 3;
+  }
+}
+
+message DeviceMessage {
+  oneof payload {
+    Heartbeat heartbeat = 1;
+    AdbState adb_state = 2;
+    BatteryState battery = 3;
+    NotificationEvent notification = 4;
+    FileChangeEvent file_change = 5;
+  }
+}
+
+message Heartbeat { int64 unix_millis = 1; }
+message LaunchAppRequest { string package = 1; int32 display_id = 2; }
+message RequestAdbEnable {}
+message BatteryState { int32 percent = 1; bool charging = 2; }
+
+// ------------------------------------------------------------ notifications --
+
+service NotificationService {
+  rpc ListActive(Empty) returns (NotificationList);
+  rpc Reply(NotificationReply) returns (Ack);    // via Notification.Action RemoteInput
+  rpc Dismiss(NotificationKey) returns (Ack);
+}
+
+message NotificationKey { string key = 1; }
+
+message NotificationEvent {
+  enum Kind { KIND_UNSPECIFIED = 0; POSTED = 1; REMOVED = 2; }
+  Kind kind = 1;
+  string key = 2;
+  string package = 3;
+  string app_label = 4;
+  string title = 5;
+  string text = 6;
+  int64 post_time_millis = 7;
+  bytes small_icon_png = 8;
+  repeated NotificationAction actions = 9;
+  bool is_sensitive_redacted = 10;     // Android 15+ may hide OTP content from listeners
+}
+
+message NotificationAction {
+  int32 index = 1;
+  string title = 2;
+  bool accepts_text_reply = 3;
+}
+
+message NotificationList { repeated NotificationEvent items = 1; }
+
+message NotificationReply {
+  string key = 1;
+  int32 action_index = 2;
+  string text = 3;
+}
+
+// --------------------------------------------------------------------- sms --
+
+service SmsService {
+  rpc ListThreads(SmsQuery) returns (SmsThreadList);
+  rpc ListMessages(SmsThreadQuery) returns (SmsMessageList);
+  rpc Send(SendSmsRequest) returns (Ack);
+}
+
+message SmsQuery { int32 limit = 1; }
+message SmsThreadQuery { int64 thread_id = 1; int32 limit = 2; int64 before_millis = 3; }
+message SmsThread { int64 thread_id = 1; string address = 2; string snippet = 3; int64 date_millis = 4; int32 unread = 5; }
+message SmsThreadList { repeated SmsThread threads = 1; }
+message SmsMessage { int64 id = 1; string address = 2; string body = 3; int64 date_millis = 4; bool outgoing = 5; }
+message SmsMessageList { repeated SmsMessage messages = 1; }
+message SendSmsRequest { string address = 1; string body = 2; int32 subscription_id = 3; }
+
+// --------------------------------------------------------------- file sync --
+
+service FileSyncService {
+  rpc ListRoots(Empty) returns (RootList);
+  rpc GetDelta(DeltaRequest) returns (DeltaResponse);
+  rpc Download(FileRange) returns (stream FileChunk);
+  rpc Upload(stream FileChunk) returns (TransferResult);
+}
+
+message SyncRoot {
+  string root_id = 1;
+  enum Kind { KIND_UNSPECIFIED = 0; MEDIA_IMAGES = 1; MEDIA_VIDEO = 2; DOWNLOADS = 3; SAF_TREE = 4; }
+  Kind kind = 2;
+  string display_name = 3;
+  bool writable = 4;
+}
+message RootList { repeated SyncRoot roots = 1; }
+
+message FileEntry {
+  string relative_path = 1;
+  int64 size_bytes = 2;
+  int64 modified_millis = 3;
+  bytes blake3 = 4;          // optional, computed lazily
+  bool deleted = 5;
+}
+
+message DeltaRequest { string root_id = 1; int64 since_cursor = 2; }
+message DeltaResponse { repeated FileEntry changes = 1; int64 next_cursor = 2; }
+
+message FileChangeEvent { string root_id = 1; FileEntry entry = 2; }
+
+message FileRange { string root_id = 1; string relative_path = 2; int64 offset = 3; int64 length = 4; }
+
+message FileChunk {
+  string transfer_id = 1;
+  string root_id = 2;
+  string relative_path = 3;
+  int64 offset = 4;
+  int64 total_bytes = 5;
+  bytes data = 6;            // <= 1 MiB
+  bool last = 7;
+  bytes blake3_of_file = 8;  // set on the last chunk
+}
+
+message TransferResult { string transfer_id = 1; int64 bytes_written = 2; bool verified = 3; string error = 4; }

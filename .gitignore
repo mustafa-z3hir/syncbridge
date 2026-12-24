@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+reports/
+dist/
+*.mp4
+*.mkv
+
+# Android
+android/**/build/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks

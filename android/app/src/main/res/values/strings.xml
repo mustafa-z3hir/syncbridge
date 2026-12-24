@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SyncBridge</string>
+    <string name="accessibility_service_label">SyncBridge Uzaktan Kontrol</string>
+    <string name="accessibility_service_description">SyncBridge, yalnızca eşleştirdiğiniz kendi Windows bilgisayarınızdan gelen dokunma, kaydırma, gezinme tuşları ve metin yazma komutlarını uygulamak için Erişilebilirlik hizmetini kullanır. Ekran içeriğini başka bir yere göndermez.</string>
+
+    <string name="notif_channel_service_name">SyncBridge Bağlantısı</string>
+    <string name="notif_channel_service_desc">Eşleştirilmiş PC ile kalıcı bağlantı durumu</string>
+    <string name="notif_channel_screen_name">Ekran Paylaşımı Onayı</string>
+    <string name="notif_channel_screen_desc">PC ekranı görmek istediğinde gösterilen bildirim</string>
+
+    <string name="notif_connected">SyncBridge: %1$s bağlı</string>
+    <string name="notif_connecting">SyncBridge: %1$s bağlanıyor…</string>
+    <string name="notif_idle">SyncBridge: Eşleştirilmiş PC yok</string>
+    <string name="notif_screen_consent">PC ekranı görmek istiyor – dokun</string>
+
+    <string name="pair_dialog_title">%1$s ile eşleştir?</string>
+    <string name="pair_dialog_hosts">Adresler: %1$s</string>
+    <string name="pair_dialog_fp">Sertifika parmak izi: %1$s…</string>
+    <string name="pair_confirm_btn">Eşleştir</string>
+    <string name="pair_cancel_btn">İptal</string>
+    <string name="pair_in_progress">Eşleştiriliyor…</string>
+    <string name="pair_success">%1$s ile eşleştirildi</string>
+    <string name="pair_error_unreachable">PC ile bağlantı kurulamadı</string>
+
+    <string name="section_paired_pcs">Eşleştirilmiş Bilgisayarlar</string>
+    <string name="no_paired_pcs">Henüz eşleştirilmiş bilgisayar yok. Windows SyncBridge uygulamasından QR kodunu tarayın veya eşleştirme bağlantısını açın.</string>
+    <string name="state_connected">Bağlı</string>
+    <string name="state_connecting">Bağlanıyor…</string>
+    <string name="state_disconnected">Bağlı değil</string>
+    <string name="btn_forget">Unut</string>
+
+    <string name="section_adb">Kablosuz Hata Ayıklama</string>
+    <string name="adb_auto_toggle">Kablosuz hata ayıklamayı otomatik aç</string>
+    <string name="adb_auto_desc">Wi-Fi bağlandığında ve açılışta WRITE_SECURE_SETTINGS izni varsa kablosuz ADB\'yi açar.</string>
+    <string name="adb_perm_granted">WRITE_SECURE_SETTINGS izni var</string>
+    <string name="adb_perm_missing">WRITE_SECURE_SETTINGS izni yok (PC üzerinden adb pm grant ile verilir)</string>
+
+    <string name="section_permissions">İzin Sihirbazı</string>
+    <string name="status_granted">Açık</string>
+    <string name="status_partial">Kısmi</string>
+    <string name="status_missing">Kapalı</string>
+    <string name="btn_open_settings">Ayarla</string>
+    <string name="btn_grant">İzin Ver</string>
+
+    <string name="perm_notif_listener_title">Bildirim Erişimi</string>
+    <string name="perm_notif_listener_desc">Bildirimleri PC\'ye iletmek ve PC\'den yanıtlamak için gereklidir.</string>
+
+    <string name="perm_post_notif_title">Bildirim Gösterme</string>
+    <string name="perm_post_notif_desc">Kalıcı bağlantı bildirimi ve ekran paylaşım uyarısı için gereklidir.</string>
+
+    <string name="perm_battery_title">Pil Optimizasyonu Muafiyeti</string>
+    <string name="perm_battery_desc">Arka planda bağlantının kesilmemesi için "Kısıtlanmamış" seçilmelidir.</string>
+
+    <string name="perm_accessibility_title">Erişilebilirlik Servisi</string>
+    <string name="perm_accessibility_desc">PC\'den telefona dokunma, kaydırma ve metin girişi için gereklidir.</string>
+
+    <string name="perm_media_title">Medya ve Dosya Erişimi</string>
+    <string name="perm_media_desc">Fotoğraf, video, ses ve indirilen dosyaları PC\'de görüntülemek için gereklidir.</string>
+
+    <string name="perm_overlay_title">Diğer Uygulamaların Üzerinde Gösterme (İsteğe bağlı)</string>
+    <string name="perm_overlay_desc">PC ekran paylaşımı istediğinde onay penceresinin doğrudan açılmasını sağlar.</string>
+
+    <string name="restricted_title">Android 13+ Kısıtlı Ayarlar</string>
+    <string name="restricted_desc">APK olarak yüklenen uygulamalarda Erişilebilirlik veya Bildirim Erişimi gri/kilitli görünürse: Uygulama Bilgisi → sağ üst ⋮ → "Kısıtlı ayarlara izin ver" seçeneğini açın.</string>
+    <string name="btn_app_info">Uygulama Bilgisi</string>
+
+    <string name="oem_title">Cihaz İpuçları (Samsung / Xiaomi)</string>
+    <string name="oem_desc">• Samsung: Pil → Kısıtlanmamış seçin ve uygulamayı "Uyku moduna alınmayan uygulamalar" listesine ekleyin.\n• Xiaomi / MIUI / HyperOS: Uygulama bilgilerinden "Otomatik başlatma"yı açın ve Pil tasarrufunu "Kısıtlama yok" yapın.</string>
+</resources>
